@@ -1,0 +1,10 @@
+# Helper dependencies for Kaggle/Colab only.
+# TensorFlow, CUDA and cuDNN are intentionally omitted: keep the runtime build.
+# Install this file only when the corresponding import is missing.
+mediapipe
+opencv-python-headless
+xgboost
+scikit-learn
+pandas
+pillow
+matplotlib
