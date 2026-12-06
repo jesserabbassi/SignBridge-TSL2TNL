@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 from urllib.request import urlopen
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
 MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
 
 
@@ -26,7 +28,8 @@ def download_if_missing(target: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path(os.environ.get("TUNSL_LANDMARKER", "models/hand_landmarker.task")))
+    default_asset = Path(os.environ.get("TUNSL_LANDMARKER", str(PROJECT_ROOT / "models" / "hand_landmarker.task")))
+    parser.add_argument("--output", type=Path, default=default_asset)
     parser.add_argument("--no-download", action="store_true", help="Only verify the asset")
     args = parser.parse_args()
     if args.no_download:

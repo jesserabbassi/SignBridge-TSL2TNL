@@ -104,6 +104,39 @@ In Colab, mount Drive and point `TUNSL_DATA_DIR`, `TUNSL_OUTPUT_DIR`, `TUNSL_CAC
 
 The notebook template [`notebooks/cloud_smoke_test.ipynb`](notebooks/cloud_smoke_test.ipynb) verifies the runtime, inspects the configured dataset, constructs both models, runs short training tests and evaluates them. A non-empty GPU list plus a completed training run in the target runtime is required before claiming GPU support; this repository does not claim that without such a run.
 
+### Unified dataset sources
+
+All dataset-aware scripts accept the same source options. Local remains the default:
+
+```bash
+python scripts/inspect_dataset.py --source local --dataset-path C:\data\TunSL\Data
+python scripts/train_resnet.py --source local --dataset-path C:\data\TunSL\Data --output outputs
+```
+
+Kaggle retrieval uses optional `kagglehub`, caches under `outputs/cache/datasets/kaggle`, and reuses KaggleHub's cache/output directory. In Kaggle Notebooks public resources are normally already authenticated; locally or in Colab configure KaggleHub authentication without committing credentials. Then run:
+
+```bash
+pip install -r requirements-datasets.txt
+python scripts/inspect_dataset.py --source kaggle --dataset-id username/dataset-name
+python scripts/train_resnet.py --source kaggle --dataset-id username/dataset-name --output outputs --epochs 1 --limit-per-class 2 --no-pretrained
+```
+
+GitHub retrieval downloads a public repository ZIP, safely extracts it, caches it under `outputs/cache/datasets/github`, and reuses an existing cached archive. It supports repository URLs and direct ZIP URLs; Git LFS pointer files and private/rate-limited repositories still require manual handling:
+
+```bash
+python scripts/inspect_dataset.py --source github --dataset-url https://github.com/username/dataset
+python scripts/train_hybrid.py --source github --dataset-url https://github.com/username/dataset --landmarker models/hand_landmarker.task --limit-per-class 2 --estimators 5
+```
+
+Jupyter can call the same functions without shell arguments:
+
+```python
+from src.dataset_sources import resolve_dataset
+from src.data_preprocessing import load_dataset_from_directory
+root = resolve_dataset("local", dataset_path="/data/tunsl")
+df, word_to_label, label_to_word = load_dataset_from_directory(root)
+```
+
 ## Evaluate and predict
 
 ```powershell

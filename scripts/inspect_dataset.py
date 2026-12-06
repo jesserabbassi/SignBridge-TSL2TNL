@@ -9,15 +9,17 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.data_preprocessing import load_dataset_from_directory, validate_dataset
+from src.dataset_cli import add_dataset_arguments, resolve_cli_dataset
+from src.cloud_config import env_path
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=Path("dataset/Data"))
-    parser.add_argument("--output", type=Path, default=Path("outputs/metrics/dataset_report.json"))
+    add_dataset_arguments(parser)
+    parser.add_argument("--output", type=Path, default=env_path("TUNSL_DATASET_REPORT", "outputs/metrics/dataset_report.json"))
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    df, word_to_label, _ = load_dataset_from_directory(args.data)
+    df, word_to_label, _ = load_dataset_from_directory(resolve_cli_dataset(args))
     report = validate_dataset(df)
     report["label_mapping"] = word_to_label
     args.output.parent.mkdir(parents=True, exist_ok=True)

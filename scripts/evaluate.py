@@ -8,6 +8,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.data_preprocessing import create_tensorflow_datasets, create_train_val_split, load_dataset_from_directory
+from src.dataset_cli import add_dataset_arguments, resolve_cli_dataset
+from src.cloud_config import env_path
 from src.hybrid_model import HandLandmarkProcessor, create_landmark_dataset, load_hybrid_model
 from src.resnet_model import load_label_mapping
 from src.utils import evaluate_predictions, save_json
@@ -16,11 +18,11 @@ from src.utils import evaluate_predictions, save_json
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=["resnet", "hybrid"], required=True)
-    parser.add_argument("--data", type=Path, default=Path("dataset/Data"))
-    parser.add_argument("--output", type=Path, default=Path("outputs"))
-    parser.add_argument("--landmarker", type=Path, default=Path("models/hand_landmarker.task"))
+    add_dataset_arguments(parser)
+    parser.add_argument("--output", type=Path, default=env_path("TUNSL_OUTPUT_DIR", "outputs"))
+    parser.add_argument("--landmarker", type=Path, default=env_path("TUNSL_LANDMARKER", "models/hand_landmarker.task"))
     args = parser.parse_args()
-    df, _, _ = load_dataset_from_directory(args.data)
+    df, _, _ = load_dataset_from_directory(resolve_cli_dataset(args))
     _, val_df = create_train_val_split(df)
     mapping = load_label_mapping(args.output / "checkpoints" / "labels.json")
     if args.model == "resnet":

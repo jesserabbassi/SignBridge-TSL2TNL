@@ -10,6 +10,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.data_preprocessing import create_tensorflow_datasets, create_train_val_split, load_dataset_from_directory, create_augmentation_layer
 from src.cloud_config import configure_cache, env_path
+from src.dataset_cli import add_dataset_arguments, resolve_cli_dataset
 from src.resnet_model import (compile_resnet_model, create_resnet50_model,
                               create_resnet_callbacks, save_label_mapping)
 from src.utils import evaluate_predictions, save_json
@@ -17,7 +18,7 @@ from src.utils import evaluate_predictions, save_json
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=env_path("TUNSL_DATA_DIR", "dataset/Data"))
+    add_dataset_arguments(parser)
     parser.add_argument("--output", type=Path, default=env_path("TUNSL_OUTPUT_DIR", "outputs"))
     parser.add_argument("--cache-dir", type=Path, default=env_path("TUNSL_CACHE_DIR", "outputs/cache"))
     parser.add_argument("--epochs", type=int, default=15)
@@ -29,7 +30,8 @@ def main() -> int:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     configure_cache(args.cache_dir)
-    df, word_to_label, label_to_word = load_dataset_from_directory(args.data)
+    data_dir = resolve_cli_dataset(args)
+    df, word_to_label, label_to_word = load_dataset_from_directory(data_dir)
     if args.limit_per_class > 0:
         df = df.groupby("word", group_keys=False).head(args.limit_per_class).reset_index(drop=True)
     train_df, val_df = create_train_val_split(df)
